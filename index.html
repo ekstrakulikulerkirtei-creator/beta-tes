@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.10.0 (28 November 2026)
+  VERSI TERBARU : v3.11.0 (3 Desember 2026)
+  PERUBAHAN v3.11.0: Fitur Untung belanja: belanja dianggap modal, setoran sampai belanja berikutnya dianggap hasil.
+                   Kartu di halaman utama + layar rincian semua belanja + menu samping.
   PERUBAHAN v3.10.0: Tutorial pengguna baru + tombol Tutorial di menu samping; PIN login bisa diingat di perangkat
                    (hilang saat Keluar); keyboard tidak lagi membuat tampilan meloncat; label tombol pilihan
                    ikut berubah saat data dimuat; saran nama penanggung jawab berupa tombol; perbaikan ekor script
@@ -125,6 +127,19 @@ textarea{min-height:84px;resize:vertical}
 .kosong{text-align:center;color:var(--abu);padding:18px 0}
 
 /* Jendela (login, form, PIN hapus) */
+/* ===== Untung belanja ===== */
+.untung{margin-top:12px;padding:14px;border:1px solid var(--garis)}
+.untung h3{margin:0 0 8px;font-size:15px}
+.untung .ub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--abu);margin-top:4px}
+.untung .ub b{color:var(--teks)}
+.untung .hasil{font-size:22px;font-weight:700;margin:4px 0}
+.untung .plus{color:var(--hijau)}.untung .minus{color:var(--merah)}.untung .netral{color:var(--abu)}
+.untung .lencana{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1f5;margin-left:6px}
+.untung .lencana.plus{background:#e3f4ea}.untung .lencana.minus{background:#fde8e8}
+.untung .sub{border-top:1px dashed var(--garis);margin-top:10px;padding-top:8px}
+.untung .btn{margin-top:10px}
+.siklus{border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.siklus .kep{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--abu)}
 .layar{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .layar.penuh{background:var(--bg)}
 .kotak{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:380px;max-height:100%;overflow:auto}
@@ -562,6 +577,18 @@ input,textarea{font-size:16px}
 </div>
 
 <!-- LAPORAN -->
+<div id="untungScreen" class="layar penuh hidden">
+  <div class="wrap">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:19px">📈 Untung belanja</h2>
+      <p class="ket" style="margin:0;font-size:13px;color:var(--abu)">Belanja dihitung sebagai <b>modal</b>. Setoran harian setelah belanja itu sampai belanja berikutnya dihitung sebagai <b>hasil</b>. Untung = hasil − modal. Belanja beruntun tanpa setoran di antaranya digabung jadi satu modal.</p>
+    </div>
+    <div id="untungRingkas" class="card untung"></div>
+    <div id="untungDaftar"></div>
+    <button type="button" class="btn" style="width:100%" onclick="history.back()">Tutup</button>
+  </div>
+</div>
+
 <div id="laporanScreen" class="layar penuh hidden">
   <div class="wrap">
     <div class="card noprint">
@@ -642,6 +669,7 @@ input,textarea{font-size:16px}
       <select id="pilihPeriode" aria-label="Pilih periode kepengurusan"></select>
     </div>
 
+    <button type="button" class="menuItem" onclick="menuUntung()">📈 <span>Untung belanja<small>Hasil setoran dari tiap belanja</small></span></button>
     <button type="button" class="menuItem" onclick="menuLaporan()">🖨 <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
     <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()">💰 <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
     <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()">📕 <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
@@ -672,6 +700,8 @@ input,textarea{font-size:16px}
       <div>Total keluar<b id="grandTotalPengeluaran">Rp 0</b></div>
     </div>
   </div>
+
+  <div class="card untung hidden" id="untungCard"></div>
 
   <div class="aksi" id="barAksi">
     <button class="btn masuk" onclick="bukaForm('PEMASUKAN')">+ Uang masuk</button>
@@ -739,14 +769,14 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 // ===== VERSI APLIKASI (tampil di menu samping, bagian bawah halaman, dan laporan cetak) =====
 // Format utama.fitur.perbaikan:
 //   perbaikan / penyesuaian kecil -> naikkan VERSI_PERBAIKAN   (3.9.2 -> 3.9.3)
-//   fitur baru                    -> naikkan VERSI_FITUR, VERSI_PERBAIKAN kembali ke 0   (3.9.3 -> 3.10.0)
+//   fitur baru                    -> naikkan VERSI_FITUR, VERSI_PERBAIKAN kembali ke 0   (3.10.9 -> 3.11.0)
 //   perubahan besar               -> naikkan VERSI_UTAMA, dua angka lain kembali ke 0    (3.10.0 -> 4.0.0)
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
-const VERSI_FITUR = 10;
+const VERSI_FITUR = 11;
 const VERSI_PERBAIKAN = 0;
-const VERSI_TGL = '28 Nov 2026';
-const VERSI_KET = 'Tutorial pengguna baru, ingat PIN di perangkat, perbaikan keyboard dan pilihan';
+const VERSI_TGL = '3 Des 2026';
+const VERSI_KET = 'Untung dari belanja sebelumnya (modal belanja vs setoran)';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -1058,6 +1088,7 @@ const bulanTerbaruPeriode = () => {
 
 const updateUI = () => {
   const data = dataPeriodeLihat();
+  renderUntungCard(data);
   const arsip = lihatArsip();
   const infoP = infoPeriode(periodeLihat);
   const awalPer = saldoAwalPeriode(periodeLihat);
@@ -1619,6 +1650,81 @@ const bukaLaporan = (mode) => {
   $('laporanScreen').scrollTop = 0;
   renderLaporan();
 };
+// ===== Untung belanja =====
+const hitungSiklus = (data) => {
+  const urut = data.filter(i => !i.pendingDelete && parseDateValue(i.tanggal))
+    .sort((a, b) => (parseDateValue(a.tanggal) - parseDateValue(b.tanggal)) || formatJam(a.jam).localeCompare(formatJam(b.jam)));
+  const siklus = []; let cur = null, setoranTanpaModal = 0;
+  urut.forEach(i => {
+    const jml = Number(i.jumlah) || 0;
+    const belanja = i.jenis === 'PENGELUARAN' && i.transaksi === 'Belanja';
+    const setoran = i.jenis === 'PEMASUKAN' && i.transaksi === 'Setoran Harian';
+    if (belanja) {
+      if (!cur || cur.setoran.length) { cur = { belanja: [], setoran: [], modal: 0, hasil: 0 }; siklus.push(cur); }
+      cur.belanja.push(i); cur.modal += jml;
+    } else if (setoran) {
+      if (cur) { cur.setoran.push(i); cur.hasil += jml; } else setoranTanpaModal += jml;
+    }
+  });
+  siklus.forEach((c, k) => {
+    c.untung = c.hasil - c.modal;
+    c.persen = c.modal > 0 ? (c.untung / c.modal) * 100 : 0;
+    c.berjalan = k === siklus.length - 1;
+    c.mulai = c.belanja[0].tanggal;
+  });
+  return { siklus, setoranTanpaModal };
+};
+const fmtPersen = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',') + '%';
+const statusSiklus = (c) => {
+  const u = c.untung;
+  if (c.berjalan && !c.setoran.length) return { kls: 'netral', teks: 'Belum ada setoran', nilai: 'Rp 0' };
+  if (u > 0) return { kls: 'plus', teks: c.berjalan ? 'Sudah untung (sementara)' : 'Untung', nilai: '+' + formatRupiah(u) };
+  if (u === 0) return { kls: 'netral', teks: 'Balik modal', nilai: formatRupiah(0) };
+  return { kls: 'minus', teks: c.berjalan ? 'Belum balik modal' : 'Rugi', nilai: '−' + formatRupiah(-u) };
+};
+const barisSiklus = (c) => {
+  const st = statusSiklus(c);
+  const ket = c.berjalan
+    ? (c.setoran.length ? (c.untung < 0 ? 'Kurang ' + formatRupiah(-c.untung) + ' lagi untuk balik modal' : 'Setoran sudah melewati modal') : 'Menunggu setoran pertama')
+    : '';
+  return `<div class="kep"><span>Belanja ${esc(tglPendek(c.mulai))}${c.belanja.length > 1 ? ' (' + c.belanja.length + ' kali)' : ''}</span><span class="lencana ${st.kls}">${c.berjalan ? 'Berjalan' : st.teks}</span></div>
+    ${c.berjalan ? '' : `<div class="hasil ${st.kls}">${st.nilai} <small style="font-size:13px">(${c.untung >= 0 ? '+' : ''}${fmtPersen(c.persen)})</small></div>`}
+    ${c.berjalan ? `<div class="hasil ${st.kls}">${st.nilai}</div><div class="ub"><span>${esc(st.teks)}${ket ? ' · ' + esc(ket) : ''}</span></div>` : ''}
+    <div class="ub"><span>Modal belanja</span><b>${formatRupiah(c.modal)}</b></div>
+    <div class="ub"><span>Setoran (${c.setoran.length}x)</span><b>${formatRupiah(c.hasil)}</b></div>`;
+};
+const renderUntungCard = (data) => {
+  const el = $('untungCard'); if (!el) return;
+  const { siklus } = hitungSiklus(data);
+  if (!siklus.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const selesai = siklus.filter(c => !c.berjalan);
+  const terakhir = selesai[selesai.length - 1];
+  const jalan = siklus[siklus.length - 1];
+  let h = '<h3>📈 Untung dari belanja</h3>';
+  if (terakhir) h += '<div>' + barisSiklus(terakhir) + '</div>';
+  else h += '<div class="ub"><span>Belum ada belanja yang selesai (belum ada belanja berikutnya).</span></div>';
+  h += '<div class="sub">' + barisSiklus(jalan) + '</div>';
+  h += '<button type="button" class="btn" style="width:100%" onclick="bukaUntung()">Lihat semua belanja</button>';
+  el.innerHTML = h; el.classList.remove('hidden');
+};
+const bukaUntung = () => {
+  const { siklus, setoranTanpaModal } = hitungSiklus(dataPeriodeLihat());
+  const selesai = siklus.filter(c => !c.berjalan);
+  const mod = selesai.reduce((a, c) => a + c.modal, 0), has = selesai.reduce((a, c) => a + c.hasil, 0), unt = has - mod;
+  $('untungRingkas').innerHTML = siklus.length
+    ? `<h3>Ringkasan belanja selesai (${selesai.length})</h3>
+       <div class="ub"><span>Total modal</span><b>${formatRupiah(mod)}</b></div>
+       <div class="ub"><span>Total setoran</span><b>${formatRupiah(has)}</b></div>
+       <div class="hasil ${unt > 0 ? 'plus' : unt < 0 ? 'minus' : 'netral'}">${unt < 0 ? '−' : unt > 0 ? '+' : ''}${formatRupiah(Math.abs(unt))}</div>
+       ${setoranTanpaModal ? `<div class="ub"><span>Setoran sebelum belanja pertama (tidak dihitung)</span><b>${formatRupiah(setoranTanpaModal)}</b></div>` : ''}`
+    : '<div class="ub"><span>Belum ada catatan belanja di periode ini.</span></div>';
+  $('untungDaftar').innerHTML = siklus.slice().reverse().map(c => `<div class="siklus untung" style="padding:12px">${barisSiklus(c)}</div>`).join('');
+  $('untungScreen').classList.remove('hidden');
+  history.pushState({ halamanAplikasi: true }, '');
+};
+const tutupUntung = () => $('untungScreen').classList.add('hidden');
+const menuUntung = () => { tutupSidebar(); bukaUntung(); };
+window.bukaUntung = bukaUntung; window.menuUntung = menuUntung; window.tutupUntung = tutupUntung;
 const tutupLaporan = () => $('laporanScreen').classList.add('hidden');
 
 const renderLaporan = () => {
@@ -2001,6 +2107,7 @@ window.addEventListener('scroll', () => {
     // Tutup layar/modal yang sedang terbuka.
     const daftarModal = [
       ['tutorScreen', selesaiTutor],
+      ['untungScreen', tutupUntung],
       ['fotoScreen', tutupFoto],
       ['formScreen', tutupForm],
       ['deleteScreen', tutupModalHapus],
@@ -2028,6 +2135,8 @@ const LANGKAH_TUTOR = [
     i: 'Aplikasi ini mencatat <b>uang masuk</b> dan <b>uang keluar</b> kas ekstrakurikuler, lengkap dengan <b>foto bukti</b>, lalu menyiapkan <b>laporan siap cetak</b>. Tutorial singkat ini sekitar 1 menit.' },
   { j: 'Saldo kas', t: '.card.saldo',
     i: 'Di sini terlihat <b>uang kas saat ini</b>, total uang masuk, dan total uang keluar untuk periode kepengurusan yang sedang aktif.' },
+  { j: 'Untung dari belanja', t: '#untungCard',
+    i: 'Belanja dihitung sebagai <b>modal</b>. Setoran sampai belanja berikutnya dihitung <b>hasil</b>, jadi kamu tahu <b>untung belanja sebelumnya</b>. Kartu ini muncul setelah ada catatan Belanja.' },
   { j: 'Catat uang masuk / keluar', t: '#barAksi',
     i: 'Tekan <b>+ Uang masuk</b> bila kas menerima uang (misalnya setoran harian). Tekan <b>− Uang keluar</b> bila kas dipakai (misalnya belanja).' },
   { j: 'Isi data dengan benar',
