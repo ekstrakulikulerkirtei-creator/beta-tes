@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.11.4 (3 Desember 2026)
+  VERSI TERBARU : v3.11.5 (3 Desember 2026)
+  PERUBAHAN v3.11.5: Tutorial interaktif: mulai dari beranda, tombol berkedip + tangan penunjuk untuk dicoba langsung,
+                   ceklis data wajib, kuis hitung untung belanja. Ketukan di luar panduan tidak menjalankan fitur sungguhan.
   PERUBAHAN v3.11.4: Perbaikan bug: Atur modal / Reset tidak tampil bila dibuka dari halaman Untung atau Cetak (tertutup).
                    Judul aplikasi + tombol periode kini selalu menempel di atas saat layar digulir.
   PERUBAHAN v3.11.3: Menu samping hanya nama (tanpa keterangan). Halaman Untung belanja dan Cetak laporan kini mulai dari atas
@@ -355,7 +357,36 @@ input,textarea{font-size:16px}
 .ingatPin small{display:block;font-weight:400;color:var(--abu);font-size:12px}
 
 /* Tutorial */
-#tutorScreen{position:fixed;inset:0;z-index:900;background:rgba(20,30,45,.18)}
+#tutorTangan{position:fixed;z-index:901;font-size:34px;line-height:1;pointer-events:none;animation:ketukTangan 1s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#tutorTangan.hidden{display:none}
+@keyframes ketukTangan{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#tutorTangan.turun{animation-name:ketukTurun}
+@keyframes ketukTurun{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+#tutorPanel.goyang{animation:goyang .35s}
+@keyframes goyang{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tutorAjak{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff6dd;border:1px solid #ffd978;font-weight:600}
+.tutorTips{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef4fb;border:1px solid #c9dcf3;font-size:14px}
+.tutorCek{display:grid;gap:8px;margin:10px 0}
+.cekBaris{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--garis);background:#fff;border-radius:10px;font:inherit;color:var(--teks);min-height:48px}
+.cekBaris small{display:block;font-size:12px;color:var(--abu)}
+.cekKotak{flex:0 0 auto;width:24px;height:24px;border:2px solid #b8c2cf;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.cekBaris.on{background:#e6f5ec;border-color:#9ad3b0}
+.cekBaris.on .cekKotak{background:#1f9d55;border-color:#1f9d55}
+.cekBaris.on .cekKotak:after{content:"✔";font-size:15px}
+.tutorCek.lengkap:after{content:"Lengkap! Semua data ini wajib diisi 👍";font-weight:700;color:#1f7a45;font-size:14px}
+.mockHitung{margin-top:10px;border:1px dashed #9db7d6;border-radius:10px;padding:10px 12px;background:#f7fafe}
+.mockHitung>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.mockHitung .min{color:var(--merah)}.mockHitung .plus{color:var(--hijau)}
+.mockHitung .total{border-top:1px solid #cfdcec;margin-top:4px;padding-top:6px;font-size:16px}
+.tutorKuis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.kuisPilih{min-height:48px;border:1px solid var(--garis);background:#fff;border-radius:10px;font:inherit;font-weight:700;color:var(--biru);padding:6px}
+.kuisPilih.benar{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.kuisPilih.salah{background:#fde8e8;border-color:#f0a8a8;color:#a33}
+.kuisPilih:disabled:not(.benar):not(.salah){opacity:.5}
+.kuisInfo{grid-column:1/-1;font-size:14px;padding:8px 10px;border-radius:8px;background:#fff6dd}
+.kuisInfo.ok{background:#e6f5ec;color:#1f7a45}
+#tutorScreen{position:fixed;inset:0;z-index:900;background:rgba(20,30,45,.18);pointer-events:none}
+#tutorPanel{pointer-events:auto}
 #tutorPanel{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;
   background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.35);max-height:62dvh;overflow:auto}
 #tutorPanel.atas{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
@@ -785,6 +816,7 @@ input,textarea{font-size:16px}
       <button type="button" class="btn" id="tutorLanjut">Lanjut</button>
     </div>
   </div>
+  <div id="tutorTangan" class="hidden" aria-hidden="true">👆</div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -801,9 +833,9 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
 const VERSI_FITUR = 11;
-const VERSI_PERBAIKAN = 4;
+const VERSI_PERBAIKAN = 5;
 const VERSI_TGL = '3 Des 2026';
-const VERSI_KET = 'Perbaikan layar Modal/Reset dari halaman Untung/Cetak, header beranda menempel di atas';
+const VERSI_KET = 'Tutorial interaktif (coba langsung, ceklis, kuis), selalu mulai dari beranda';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -2164,42 +2196,71 @@ window.addEventListener('scroll', () => {
 const KUNCI_TUTOR = 'tutorialSelesai';
 const LANGKAH_TUTOR = [
   { j: 'Selamat datang 👋',
-    i: 'Aplikasi ini mencatat <b>uang masuk</b> dan <b>uang keluar</b> kas ekstrakurikuler, lengkap dengan <b>foto bukti</b>, lalu menyiapkan <b>laporan siap cetak</b>. Tutorial singkat ini sekitar 1 menit.' },
+    i: 'Aplikasi ini mencatat <b>uang masuk</b> dan <b>uang keluar</b> kas ekstrakurikuler, lengkap dengan <b>foto bukti</b>, lalu menyiapkan <b>laporan siap cetak</b>.<div class="tutorTips">👆 Di tutorial ini kamu akan <b>mencoba langsung</b>: ketuk tombol yang <b>berkedip kuning</b> dan ikuti petunjuknya. Tidak ada data yang tersimpan.</div>' },
   { j: 'Saldo kas', t: '.card.saldo',
     i: 'Di sini terlihat <b>uang kas saat ini</b>, total uang masuk, dan total uang keluar untuk periode kepengurusan yang sedang aktif.' },
-  { j: 'Untung dari belanja', t: '#untungCard',
-    i: 'Belanja dihitung sebagai <b>modal</b>. Setoran sampai belanja berikutnya dihitung <b>hasil</b>, jadi kamu tahu <b>untung belanja sebelumnya</b>.<br>Contoh: belanja Rp 100.000, setoran sesudahnya Rp 120.000 → <b>untung Rp 20.000</b>. Kartu ini muncul otomatis setelah ada catatan <b>Belanja</b> (kategori Belanja di uang keluar, dan kategori Setoran Harian di uang masuk).' },
-  { j: 'Catat uang masuk / keluar', t: '#barAksi',
-    i: 'Tekan <b>+ Uang masuk</b> bila kas menerima uang (misalnya setoran harian). Tekan <b>− Uang keluar</b> bila kas dipakai (misalnya belanja).' },
+  { j: 'Coba: catat uang masuk', t: '#barAksi .btn.masuk', ketuk: true,
+    i: 'Tombol hijau <b>+ Uang masuk</b> dipakai saat kas menerima uang (misalnya <b>setoran harian</b>). Tombol merah <b>− Uang keluar</b> dipakai saat kas dipakai (misalnya <b>belanja</b>).<div class="tutorAjak">👉 Coba ketuk <b>+ Uang masuk</b> yang berkedip.</div>' },
   { j: 'Isi data dengan benar',
-    i: 'Setiap catatan perlu: <b>jumlah</b>, <b>kategori</b>, <b>tanggal</b>, <b>foto bukti</b> (nota atau kegiatan, wajib), dan <b>nama penanggung jawab</b>.<div class="contohNama"><b>Nama harus nama asli sesuai ID card</b> (KTP / kartu pelajar).<br>✅ Benar: <b>Budi Santoso</b><br>❌ Salah: Budi, bud, BS</div>' },
+    i: 'Formulir akan meminta data berikut. <b>Ketuk tiap baris</b> untuk memberi tanda ✔ setelah kamu paham.<div id="tutorCek" class="tutorCek"></div><div class="contohNama"><b>Nama harus nama asli sesuai ID card</b> (KTP / kartu pelajar). Contoh: <b>Ade Junaidi</b>, bukan "Ade" atau "Jun".</div>',
+    ui: (box) => {
+      const baris = [['💰', 'Jumlah', 'angka rupiah, tanpa titik'], ['🏷️', 'Kategori', 'Setoran Harian, Belanja, dll.'], ['📷', 'Foto bukti', 'wajib: nota atau kegiatan'], ['🪪', 'Nama penanggung jawab', 'nama asli sesuai ID card']];
+      const w = box.querySelector('#tutorCek');
+      w.innerHTML = baris.map(b => '<button type="button" class="cekBaris"><span class="cekKotak"></span><span><b>' + b[0] + ' ' + b[1] + '</b><small>' + b[2] + '</small></span></button>').join('');
+      w.querySelectorAll('.cekBaris').forEach(x => x.addEventListener('click', () => {
+        x.classList.toggle('on');
+        const sem = w.querySelectorAll('.cekBaris.on').length === baris.length;
+        w.classList.toggle('lengkap', sem);
+      }));
+    } },
+  { j: 'Untung dari belanja', t: '#untungCard',
+    i: 'Belanja dihitung sebagai <b>modal</b>. Setoran sampai belanja berikutnya dihitung <b>hasil</b>.<div class="mockHitung"><div>🛒 Belanja <b class="min">−Rp 100.000</b></div><div>💵 Setoran sesudahnya <b class="plus">+Rp 120.000</b></div><div class="total">Untung = <b id="tutorHasil">?</b></div></div><div class="tutorAjak">🧮 Coba tebak: berapa untungnya?</div><div id="tutorKuis" class="tutorKuis"></div>',
+    ui: (box) => {
+      const w = box.querySelector('#tutorKuis');
+      [['Rp 20.000', true], ['Rp 120.000', false], ['Rp 220.000', false]].forEach(([t, benar]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'kuisPilih'; b.textContent = t;
+        b.addEventListener('click', () => {
+          if (benar) {
+            w.querySelectorAll('.kuisPilih').forEach(x => x.disabled = true); b.classList.add('benar');
+            box.querySelector('#tutorHasil').textContent = 'Rp 20.000 ✔';
+            w.insertAdjacentHTML('beforeend', '<div class="kuisInfo ok">Betul! Setoran Rp 120.000 − modal Rp 100.000 = untung Rp 20.000.</div>');
+          } else { b.classList.add('salah'); b.disabled = true; if (!w.querySelector('.kuisInfo')) w.insertAdjacentHTML('beforeend', '<div class="kuisInfo">Hampir. Ingat: untung = setoran − modal.</div>'); }
+        });
+        w.appendChild(b);
+      });
+    } },
   { j: 'Ringkasan dan riwayat', t: '.cari',
     i: 'Cari transaksi lewat kata kunci, kategori, atau nama. Pilih <b>2 bulan</b> atau <b>3 bulan</b> untuk mencari di bulan sebelumnya sekaligus. Ketuk foto kecil untuk memperbesar. Tombol <b>Hapus</b> memerlukan PIN hapus dan alasan.' },
-  { j: 'Menu samping', t: '#btnMenu',
-    i: 'Tombol <b>☰</b> di kiri atas membuka menu samping. Tombol ini juga ada di halaman <b>Untung belanja</b> dan <b>Cetak laporan</b>, jadi kamu bisa berpindah halaman dari mana saja. Kita lihat isinya.' },
+  { j: 'Coba: buka menu samping', t: '#btnMenu', ketuk: true,
+    i: 'Semua fitur lain ada di menu samping.<div class="tutorAjak">👉 Ketuk tombol <b>☰</b> yang berkedip di kiri atas.</div>' },
   { j: 'Periode kepengurusan', sidebar: true, t: '#sidebar .sbPeriode',
     i: 'Pilih periode kepengurusan di sini. Arsip pengurus lama bisa <b>dilihat dan dicetak</b>, tetapi tidak bisa diubah.' },
-  { j: 'Rincian untung belanja', sidebar: true, t: '#sidebar [onclick="menuUntung()"]',
-    i: 'Tombol <b>📈 Untung belanja</b> membuka daftar <b>semua belanja</b> di periode yang dipilih: modal, setoran, untung atau rugi, dan persentasenya.' },
-  { j: 'Cetak laporan', sidebar: true, t: '#sidebar [onclick="menuLaporan()"]',
-    i: 'Buat laporan <b>mingguan</b>, <b>bulanan</b>, atau <b>seluruh bulan satu periode</b>. Isi catatan kendala dan nama pembina, ketua, serta penanggung jawab, lalu tekan <b>Cetak / Simpan PDF</b>.' },
-  { j: 'Modal awal dan reset', sidebar: true, t: '#btnMenuModal',
-    i: '<b>Atur modal awal</b> untuk uang kas di awal periode (perlu PIN hapus). <b>Reset (tutup buku)</b> dipakai saat ganti pengurus: perlu PIN reset 6 angka, dan data lama menjadi arsip, tidak dihapus.' },
+  { j: 'Coba: untung belanja', sidebar: true, t: '#sidebar [onclick="menuUntung()"]', ketuk: true,
+    i: 'Rincian <b>semua belanja</b> di periode yang dipilih: modal, setoran, untung atau rugi, dan persentasenya.<div class="tutorAjak">👉 Ketuk <b>Untung belanja</b>. (Di tutorial ini halamannya tidak dibuka.)</div>' },
+  { j: 'Coba: cetak laporan', sidebar: true, t: '#sidebar [onclick="menuLaporan()"]', ketuk: true,
+    i: 'Buat laporan <b>mingguan</b>, <b>bulanan</b>, atau <b>seluruh bulan satu periode</b>. Isi catatan kendala, nama pembina, ketua, dan penanggung jawab, lalu tekan <b>Cetak / Simpan PDF</b>.<div class="tutorAjak">👉 Ketuk <b>Cetak laporan</b>.</div>' },
+  { j: 'Modal awal', sidebar: true, t: '#btnMenuModal', ketuk: true,
+    i: '<b>Atur modal awal</b> dipakai untuk mengisi uang kas di awal periode. Perlu <b>PIN hapus</b>.<div class="tutorAjak">👉 Ketuk <b>Atur modal awal</b>.</div>' },
+  { j: 'Reset (tutup buku)', sidebar: true, t: '#btnTutupBuku', ketuk: true,
+    i: 'Dipakai saat <b>ganti pengurus</b>. Perlu <b>PIN reset 6 angka</b>. Data lama menjadi <b>arsip</b>, tidak dihapus.<div class="tutorAjak">👉 Ketuk <b>Reset</b>. (Tidak akan benar-benar mereset.)</div>' },
   { j: 'Lupa cara pakainya?', sidebar: true, t: '#sidebar [onclick="menuTutorial()"]',
-    i: 'Tombol <b>📖 Tutorial</b> ini membuka panduan lagi kapan saja. Tombol <b>Keluar</b> juga menghapus PIN yang tersimpan di perangkat ini. Selamat mencatat!' }
+    i: 'Tombol <b>📖 Tutorial</b> ini membuka panduan lagi kapan saja. Tombol <b>Keluar</b> juga menghapus PIN yang tersimpan di perangkat ini.<div class="tutorTips">🎉 Selesai! Tekan <b>Selesai</b> untuk mulai mencatat.</div>' }
 ];
 let tutorNo = 0;
-const tutorBersih = () => document.querySelectorAll('.tutorSorot').forEach(e => e.classList.remove('tutorSorot'));
+const tutorBersih = () => { document.querySelectorAll('.tutorSorot').forEach(e => e.classList.remove('tutorSorot')); $('tutorTangan').classList.add('hidden'); };
+const tutorMaju = () => { if (tutorNo < LANGKAH_TUTOR.length - 1) { tutorNo++; tutorTampil(); } else selesaiTutor(); };
 const tutorTampil = () => {
   const L = LANGKAH_TUTOR[tutorNo], akhir = tutorNo === LANGKAH_TUTOR.length - 1;
   tutorBersih();
   if (L.sidebar) bukaSidebar(); else tutupSidebar();
   $('tutorJudul').textContent = L.j;
   $('tutorIsi').innerHTML = L.i;
+  if (L.ui) L.ui($('tutorIsi'));
   $('tutorHitung').textContent = 'Langkah ' + (tutorNo + 1) + ' dari ' + LANGKAH_TUTOR.length;
   $('tutorTitik').innerHTML = LANGKAH_TUTOR.map((_, k) => '<i class="' + (k === tutorNo ? 'on' : '') + '"></i>').join('');
   $('tutorKembali').style.visibility = tutorNo === 0 ? 'hidden' : 'visible';
-  $('tutorLanjut').textContent = akhir ? 'Selesai' : 'Lanjut';
+  $('tutorLanjut').textContent = akhir ? 'Selesai' : (L.ketuk ? 'Lewati langkah ini' : 'Lanjut');
+  $('tutorLanjut').classList.toggle('abu', !!L.ketuk);
   $('tutorLewati').classList.toggle('hidden', akhir);
   const panel = $('tutorPanel'); panel.classList.remove('atas');
   const el = L.t ? document.querySelector(L.t) : null;
@@ -2207,13 +2268,25 @@ const tutorTampil = () => {
     if (!el || !el.getClientRects().length) return;
     el.classList.add('tutorSorot');
     const r = el.getBoundingClientRect();
-    panel.classList.toggle('atas', r.top + r.height / 2 > window.innerHeight * 0.5);
+    const bawah = r.top + r.height / 2 > window.innerHeight * 0.5;
+    panel.classList.toggle('atas', bawah);
+    if (L.ketuk) { // tangan penunjuk
+      const t = $('tutorTangan'); const diBawahLayar = r.bottom + 48 > window.innerHeight;
+      t.textContent = diBawahLayar ? '👇' : '👆'; t.classList.toggle('turun', diBawahLayar);
+      t.style.left = Math.min(Math.max(r.left + r.width * 0.65, 12), window.innerWidth - 44) + 'px';
+      t.style.top = (diBawahLayar ? r.top - 46 : r.bottom - 4) + 'px';
+      t.classList.remove('hidden');
+    }
   };
-  if (el && !L.sidebar) { el.scrollIntoView({ block: 'center', behavior: 'auto' }); setTimeout(letak, 60); }
-  else if (el) setTimeout(letak, 280); // tunggu sidebar selesai bergeser
+  if (el && !L.sidebar) { el.scrollIntoView({ block: 'center', behavior: 'auto' }); setTimeout(letak, 80); }
+  else if (el) setTimeout(letak, 300); // tunggu sidebar selesai bergeser
   panel.scrollTop = 0;
 };
 const mulaiTutorial = () => {
+  // Mulai dari beranda: tutup halaman Untung/Cetak, menu, dan layar lain yang mungkin terbuka.
+  tutupSidebar(); tutupHalaman();
+  ['modalScreen', 'tutupScreen', 'deleteScreen', 'formScreen', 'fotoScreen'].forEach(id => { const x = $(id); if (x) x.classList.add('hidden'); });
+  window.scrollTo(0, 0);
   tutorNo = 0;
   $('tutorScreen').classList.remove('hidden');
   tutorTampil();
@@ -2231,9 +2304,18 @@ const cekTutorialPertama = () => {
   if (!$('tutorScreen').classList.contains('hidden')) return;
   mulaiTutorial();
 };
-$('tutorLanjut').addEventListener('click', () => { if (tutorNo >= LANGKAH_TUTOR.length - 1) selesaiTutor(); else { tutorNo++; tutorTampil(); } });
+$('tutorLanjut').addEventListener('click', tutorMaju);
 $('tutorKembali').addEventListener('click', () => { if (tutorNo > 0) { tutorNo--; tutorTampil(); } });
 $('tutorLewati').addEventListener('click', selesaiTutor);
+// Selama tutorial, ketukan di luar panel tidak menjalankan fitur sungguhan.
+// Hanya tombol yang berkedip pada langkah "Coba" yang dihitung, lalu tutorial maju.
+document.addEventListener('click', (e) => {
+  if ($('tutorScreen').classList.contains('hidden') || e.target.closest('#tutorPanel')) return;
+  e.preventDefault(); e.stopPropagation();
+  const L = LANGKAH_TUTOR[tutorNo], el = L.t ? document.querySelector(L.t) : null;
+  if (L.ketuk && el && el.contains(e.target)) tutorMaju();
+  else { const p = $('tutorPanel'); p.classList.remove('goyang'); void p.offsetWidth; p.classList.add('goyang'); }
+}, true);
 
 // ================== MULAI ==================
 // (Dulu bagian ini berada di luar tag script sehingga tidak pernah berjalan dan teksnya tampil di halaman.)
