@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.11.3 (3 Desember 2026)
+  VERSI TERBARU : v3.11.4 (3 Desember 2026)
+  PERUBAHAN v3.11.4: Perbaikan bug: Atur modal / Reset tidak tampil bila dibuka dari halaman Untung atau Cetak (tertutup).
+                   Judul aplikasi + tombol periode kini selalu menempel di atas saat layar digulir.
   PERUBAHAN v3.11.3: Menu samping hanya nama (tanpa keterangan). Halaman Untung belanja dan Cetak laporan kini mulai dari atas
                    seperti beranda (sebelumnya terdorong ke tengah layar).
   PERUBAHAN v3.11.2: Menu samping selebar setengah layar. Tombol ☰ + menu samping juga ada di layar Untung belanja dan
@@ -72,6 +74,9 @@ textarea{min-height:84px;resize:vertical}
 .sbHead b{font-size:19px;color:var(--biru)}
 .sbHead button{border:0;background:var(--bg);border-radius:8px;width:42px;height:42px;font-size:20px}
 .sbPeriode{background:var(--bg);border-radius:12px;padding:10px;margin-bottom:12px}
+.stickyAtas{position:sticky;top:0;z-index:30;background:var(--bg);margin:-12px -12px 12px;padding:12px 12px 8px}
+.stickyAtas .top{margin-bottom:8px}
+.stickyAtas .periodeTag{margin-bottom:0}
 .barHalaman{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:0 0 12px;margin:0}
 .barHalaman .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);border:1px solid var(--garis);background:#fff;border-radius:8px;flex-shrink:0}
 .barHalaman b{font-size:17px;color:var(--biru)}
@@ -155,6 +160,7 @@ textarea{min-height:84px;resize:vertical}
 .siklus{border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
 .siklus .kep{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--abu)}
 .layar{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.layar:not(.penuh){z-index:70}
 .layar.penuh{background:var(--bg);align-items:flex-start}
 .layar.penuh>.wrap{width:100%;margin:0 auto}
 .kotak{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:380px;max-height:100%;overflow:auto}
@@ -184,7 +190,7 @@ textarea{min-height:84px;resize:vertical}
 .contohNama{background:#eef4fb;border:1px solid #c9dcf3;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0 0;line-height:1.6}
 
 /* Lihat foto */
-#fotoScreen{background:rgba(0,0,0,.88);flex-direction:column;gap:12px;z-index:70}
+#fotoScreen{background:rgba(0,0,0,.88);flex-direction:column;gap:12px;z-index:75}
 #fotoBesar{max-width:100%;max-height:78vh;border-radius:8px;background:#fff}
 #fotoCap{color:#fff;text-align:center;font-size:14px}
 #fotoScreen button{width:auto;padding:10px 28px}
@@ -194,7 +200,7 @@ textarea{min-height:84px;resize:vertical}
 .foot{text-align:center;color:#98a2b3;font-size:12px;margin:18px 0 6px;line-height:1.5}
 
 /* ============ LAPORAN ============ */
-#laporanScreen{display:block;overflow:auto;z-index:60;align-items:flex-start}
+#laporanScreen{display:block;overflow:auto;z-index:50;align-items:flex-start}
 #laporanScreen .wrap{max-width:820px}
 .cek{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 14px}
 .cek input{width:22px;height:22px;flex-shrink:0}
@@ -701,12 +707,15 @@ input,textarea{font-size:16px}
     </div>
   </aside>
 
+  <div class="stickyAtas">
   <div class="top">
     <button type="button" class="btnMenu" id="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button>
     <h1>Keuangan Wirausaha KIR TEI</h1>
   </div>
 
   <button type="button" class="periodeTag" id="periodeTag" onclick="bukaSidebar()" aria-label="Ganti periode kepengurusan">Memuat periode…</button>
+  </div>
+
   <div id="bannerArsip" class="banner hidden"></div>
 
   <div class="card saldo">
@@ -792,9 +801,9 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
 const VERSI_FITUR = 11;
-const VERSI_PERBAIKAN = 3;
+const VERSI_PERBAIKAN = 4;
 const VERSI_TGL = '3 Des 2026';
-const VERSI_KET = 'Menu samping ringkas, posisi halaman Untung dan Cetak sama dengan beranda';
+const VERSI_KET = 'Perbaikan layar Modal/Reset dari halaman Untung/Cetak, header beranda menempel di atas';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
