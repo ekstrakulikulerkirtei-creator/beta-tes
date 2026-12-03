@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.11.1 (3 Desember 2026)
+  VERSI TERBARU : v3.11.2 (3 Desember 2026)
+  PERUBAHAN v3.11.2: Menu samping selebar setengah layar. Tombol ☰ + menu samping juga ada di layar Untung belanja dan
+                   Cetak laporan, plus tombol Beranda, supaya mudah berpindah halaman.
   PERUBAHAN v3.11.1: Tutorial diperbarui (untung belanja + tombol menunya). Menu samping dilebarkan dan tombolnya
                    diperbesar supaya lega di layar Android.
   PERUBAHAN v3.11.0: Fitur Untung belanja: belanja dianggap modal, setoran sampai belanja berikutnya dianggap hasil.
@@ -57,27 +59,32 @@ textarea{min-height:84px;resize:vertical}
   padding:10px 12px;margin:0 0 14px;font-weight:600;color:var(--biru);overflow-wrap:anywhere}
 
 /* Sidebar */
-#sidebarOverlay{position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:40}
-#sidebar{position:fixed;top:0;left:0;bottom:0;width:min(360px,90vw);background:#fff;z-index:45;
+#sidebarOverlay{position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:60}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:clamp(236px,50vw,340px);background:#fff;z-index:61;
   transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;
   display:flex;flex-direction:column;overflow:auto;
-  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
   box-shadow:4px 0 18px rgba(0,0,0,.18)}
 #sidebar.buka{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
 .sbHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .sbHead b{font-size:19px;color:var(--biru)}
 .sbHead button{border:0;background:var(--bg);border-radius:8px;width:42px;height:42px;font-size:20px}
-.sbPeriode{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:16px}
+.sbPeriode{background:var(--bg);border-radius:12px;padding:10px;margin-bottom:12px}
+.barHalaman{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 0 10px}
+.barHalaman .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);border:1px solid var(--garis);background:#fff;border-radius:8px;flex-shrink:0}
+.barHalaman b{font-size:17px;color:var(--biru)}
 .sbPeriode label{font-size:13px;color:var(--abu);margin-bottom:6px}
 .sbPeriode select{font-weight:600}
-.menuItem{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 14px;margin-bottom:12px;font-size:16px;line-height:1.3;
-  border:1px solid var(--garis);background:#fff;border-radius:12px;font-weight:700;color:var(--biru);min-height:68px;font-family:inherit}
+.menuItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 10px;margin-bottom:10px;font-size:15px;line-height:1.3;
+  border:1px solid var(--garis);background:#fff;border-radius:12px;font-weight:700;color:var(--biru);min-height:60px;font-family:inherit}
+.menuItem{flex-shrink:0}
+.menuItem.aktif{background:#e8f1fb;border-color:var(--biru)}
 .menuItem>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.menuItem .ik{flex:0 0 auto;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg);border-radius:10px}
+.menuItem .ik{flex:0 0 auto;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--bg);border-radius:10px}
 .menuItem.bahaya .ik{background:#fdeaea}
 .menuItem.bahaya{color:var(--merah);border-color:#f0b4b4}
 .menuItem.keluar{color:var(--teks);background:var(--bg)}
-.menuItem small{display:block;font-weight:400;color:var(--abu);font-size:13px;line-height:1.35;margin-top:2px}
+.menuItem small{display:block;font-weight:400;color:var(--abu);font-size:12px;line-height:1.3;margin-top:2px}
 .sbBawah{margin-top:auto;padding-top:14px}
 .sbCatatan{font-size:12px;color:var(--abu);text-align:center;line-height:1.5}
 .sbCatatan b{color:var(--biru)}
@@ -584,6 +591,7 @@ input,textarea{font-size:16px}
 <!-- LAPORAN -->
 <div id="untungScreen" class="layar penuh hidden">
   <div class="wrap">
+  <div class="barHalaman"><button type="button" class="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button><b>Untung belanja</b></div>
     <div class="card">
       <h2 style="margin:0 0 6px;font-size:19px">📈 Untung belanja</h2>
       <p class="ket" style="margin:0;font-size:13px;color:var(--abu)">Belanja dihitung sebagai <b>modal</b>. Setoran harian setelah belanja itu sampai belanja berikutnya dihitung sebagai <b>hasil</b>. Untung = hasil − modal. Belanja beruntun tanpa setoran di antaranya digabung jadi satu modal.</p>
@@ -596,6 +604,7 @@ input,textarea{font-size:16px}
 
 <div id="laporanScreen" class="layar penuh hidden">
   <div class="wrap">
+  <div class="barHalaman noprint"><button type="button" class="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button><b>Cetak laporan</b></div>
     <div class="card noprint">
       <h2 style="margin:0 0 12px;font-size:19px">Laporan siap cetak</h2>
       <div class="fg">
@@ -674,8 +683,9 @@ input,textarea{font-size:16px}
       <select id="pilihPeriode" aria-label="Pilih periode kepengurusan"></select>
     </div>
 
-    <button type="button" class="menuItem" onclick="menuUntung()"><span class="ik">📈</span> <span>Untung belanja<small>Hasil setoran dari tiap belanja</small></span></button>
-    <button type="button" class="menuItem" onclick="menuLaporan()"><span class="ik">🖨</span> <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
+    <button type="button" class="menuItem" data-layar="home" onclick="menuBeranda()"><span class="ik">🏠</span> <span>Beranda<small>Saldo dan catatan kas</small></span></button>
+    <button type="button" class="menuItem" data-layar="untungScreen" onclick="menuUntung()"><span class="ik">📈</span> <span>Untung belanja<small>Hasil setoran dari tiap belanja</small></span></button>
+    <button type="button" class="menuItem" data-layar="laporanScreen" onclick="menuLaporan()"><span class="ik">🖨</span> <span>Cetak laporan<small>Mingguan, bulanan, atau satu periode</small></span></button>
     <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()"><span class="ik">💰</span> <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
     <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()"><span class="ik">📕</span> <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
 
@@ -779,9 +789,9 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
 const VERSI_FITUR = 11;
-const VERSI_PERBAIKAN = 1;
+const VERSI_PERBAIKAN = 2;
 const VERSI_TGL = '3 Des 2026';
-const VERSI_KET = 'Tutorial diperbarui, menu samping lebih lega di Android';
+const VERSI_KET = 'Menu samping setengah layar, bisa dibuka dari halaman Untung dan Cetak';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -854,7 +864,12 @@ const bacaPin = (selector) => [...document.querySelectorAll(selector)].map(b => 
 try { localStorage.removeItem('lastPj'); sessionStorage.removeItem('lastPj'); } catch (x) {}
 
 // ================== SIDEBAR ==================
+const LAYAR_HALAMAN = ['untungScreen', 'laporanScreen'];
+const tutupHalaman = () => LAYAR_HALAMAN.forEach(id => $(id).classList.add('hidden'));
+const menuBeranda = () => { tutupSidebar(); tutupHalaman(); window.scrollTo(0, 0); };
 const bukaSidebar = () => {
+  const aktif = LAYAR_HALAMAN.find(id => !$(id).classList.contains('hidden')) || 'home';
+  document.querySelectorAll('#sidebar .menuItem[data-layar]').forEach(b => b.classList.toggle('aktif', b.dataset.layar === aktif));
   $('btnLupaPin').classList.toggle('hidden', !bacaPinTersimpan());
   $('sidebar').classList.add('buka'); $('sidebar').setAttribute('aria-hidden', 'false');
   $('sidebarOverlay').classList.remove('hidden');
@@ -863,7 +878,7 @@ const tutupSidebar = () => {
   $('sidebar').classList.remove('buka'); $('sidebar').setAttribute('aria-hidden', 'true');
   $('sidebarOverlay').classList.add('hidden');
 };
-const menuLaporan = () => { tutupSidebar(); bukaLaporan(); };
+const menuLaporan = () => { tutupSidebar(); tutupHalaman(); bukaLaporan(); };
 const menuReset = () => { tutupSidebar(); bukaTutupBuku(); };
 const menuModal = () => { tutupSidebar(); bukaModalAwal(); };
 const menuTutorial = () => { tutupSidebar(); mulaiTutorial(); };
@@ -1728,8 +1743,8 @@ const bukaUntung = () => {
   history.pushState({ halamanAplikasi: true }, '');
 };
 const tutupUntung = () => $('untungScreen').classList.add('hidden');
-const menuUntung = () => { tutupSidebar(); bukaUntung(); };
-window.bukaUntung = bukaUntung; window.menuUntung = menuUntung; window.tutupUntung = tutupUntung;
+const menuUntung = () => { tutupSidebar(); tutupHalaman(); bukaUntung(); };
+window.menuBeranda = menuBeranda; window.bukaUntung = bukaUntung; window.menuUntung = menuUntung; window.tutupUntung = tutupUntung;
 const tutupLaporan = () => $('laporanScreen').classList.add('hidden');
 
 const renderLaporan = () => {
@@ -2149,7 +2164,7 @@ const LANGKAH_TUTOR = [
   { j: 'Ringkasan dan riwayat', t: '.cari',
     i: 'Cari transaksi lewat kata kunci, kategori, atau nama. Pilih <b>2 bulan</b> atau <b>3 bulan</b> untuk mencari di bulan sebelumnya sekaligus. Ketuk foto kecil untuk memperbesar. Tombol <b>Hapus</b> memerlukan PIN hapus dan alasan.' },
   { j: 'Menu samping', t: '#btnMenu',
-    i: 'Tombol <b>☰</b> di kiri atas membuka menu samping. Kita lihat isinya.' },
+    i: 'Tombol <b>☰</b> di kiri atas membuka menu samping. Tombol ini juga ada di halaman <b>Untung belanja</b> dan <b>Cetak laporan</b>, jadi kamu bisa berpindah halaman dari mana saja. Kita lihat isinya.' },
   { j: 'Periode kepengurusan', sidebar: true, t: '#sidebar .sbPeriode',
     i: 'Pilih periode kepengurusan di sini. Arsip pengurus lama bisa <b>dilihat dan dicetak</b>, tetapi tidak bisa diubah.' },
   { j: 'Rincian untung belanja', sidebar: true, t: '#sidebar [onclick="menuUntung()"]',
