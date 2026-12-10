@@ -2,9 +2,9 @@
 <!--
   Keuangan Wirausaha KIR TEI
   VERSI TERBARU : v3.12.0 (10 Desember 2026)
-  PERUBAHAN v3.12.0: Aplikasi bisa dipasang (PWA): logo Divisi Wirausaha KIR TEI sebagai ikon, tombol 📲 Pasang aplikasi di
-                   menu samping, manifest + service worker, logo di layar masuk dan header. Logo juga jadi kop laporan cetak bawaan.
-                   Langkah tutorial baru.
+  PERUBAHAN v3.12.0: Aplikasi bisa dipasang (PWA): logo aplikasi sebagai ikon, tombol 📲 Pasang aplikasi di menu samping,
+                   manifest + service worker, logo aplikasi di layar masuk dan header. Langkah tutorial baru.
+                   (Logo ini logo APLIKASI, bukan logo organisasi; kop laporan tetap memakai logo yang diunggah sendiri.)
   PERUBAHAN v3.11.5: Tutorial interaktif: mulai dari beranda, tombol berkedip + tangan penunjuk untuk dicoba langsung,
                    ceklis data wajib, kuis hitung untung belanja. Ketukan di luar panduan tidak menjalankan fitur sungguhan.
   PERUBAHAN v3.11.4: Perbaikan bug: Atur modal / Reset tidak tampil bila dibuka dari halaman Untung atau Cetak (tertutup).
@@ -449,7 +449,7 @@ input,textarea{font-size:16px}
 <!-- MASUK -->
 <div id="loginScreen" class="layar penuh">
   <div class="kotak">
-    <img class="logoLogin" src="icons/icon-192.png" alt="Logo Divisi Wirausaha KIR TEI" width="96" height="96">
+    <img class="logoLogin" src="icons/icon-192.png" alt="Logo aplikasi Keuangan Wirausaha" width="96" height="96">
     <h2>Masuk</h2>
     <p class="ket">Masukkan 4 angka PIN.</p>
     <form id="formLogin">
@@ -851,7 +851,7 @@ const VERSI_UTAMA = 3;
 const VERSI_FITUR = 12;
 const VERSI_PERBAIKAN = 0;
 const VERSI_TGL = '10 Des 2026';
-const VERSI_KET = 'Aplikasi bisa dipasang (PWA) dengan logo KIR TEI, tombol Pasang aplikasi di menu';
+const VERSI_KET = 'Aplikasi bisa dipasang (PWA) dengan logo aplikasi, tombol Pasang aplikasi di menu';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -859,7 +859,7 @@ const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 // Cara tetap untuk semua perangkat: isi dengan alamat file logo di folder yang sama dengan index.html
 // (contoh: 'logo.png') atau data URL gambar (data:image/png;base64,...).
 // Cara cepat: unggah logo lewat menu Cetak laporan (tersimpan di perangkat itu saja).
-const LOGO_BAWAAN = 'icons/icon-192.png'; // logo Divisi Wirausaha KIR TEI (bisa diganti dari pengaturan logo)
+const LOGO_BAWAAN = '';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2287,7 +2287,7 @@ const LANGKAH_TUTOR = [
   { j: 'Reset (tutup buku)', sidebar: true, t: '#btnTutupBuku', ketuk: true,
     i: 'Dipakai saat <b>ganti pengurus</b>. Perlu <b>PIN reset 6 angka</b>. Data lama menjadi <b>arsip</b>, tidak dihapus.<div class="tutorAjak">👉 Ketuk <b>Reset</b>. (Tidak akan benar-benar mereset.)</div>' },
   { j: 'Pasang di layar utama', sidebar: true, t: '#btnPasang', ketuk: true, pasang: true,
-    i: 'Aplikasi ini bisa <b>dipasang seperti aplikasi biasa</b> dengan ikon logo KIR TEI di layar utama HP, dan terbuka layar penuh.<div class="tutorAjak">👉 Ketuk <b>Pasang aplikasi</b>. (Di tutorial ini tidak jadi dipasang.)</div>' },
+    i: 'Aplikasi ini bisa <b>dipasang seperti aplikasi biasa</b> dengan ikon logo aplikasi di layar utama HP, dan terbuka layar penuh.<div class="tutorAjak">👉 Ketuk <b>Pasang aplikasi</b>. (Di tutorial ini tidak jadi dipasang.)</div>' },
   { j: 'Lupa cara pakainya?', sidebar: true, t: '#sidebar [onclick="menuTutorial()"]',
     i: 'Tombol <b>📖 Tutorial</b> ini membuka panduan lagi kapan saja. Tombol <b>Keluar</b> juga menghapus PIN yang tersimpan di perangkat ini.<div class="tutorTips">🎉 Selesai! Tekan <b>Selesai</b> untuk mulai mencatat.</div>' }
 ];
