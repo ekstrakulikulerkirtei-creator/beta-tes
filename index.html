@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <!--
   Keuangan Wirausaha KIR TEI
-  VERSI TERBARU : v3.11.5 (3 Desember 2026)
+  VERSI TERBARU : v3.12.0 (10 Desember 2026)
+  PERUBAHAN v3.12.0: Aplikasi bisa dipasang (PWA): logo aplikasi sebagai ikon, tombol 📲 Pasang aplikasi di menu samping,
+                   manifest + service worker, logo aplikasi di layar masuk dan header. Langkah tutorial baru.
+                   (Logo ini logo APLIKASI, bukan logo organisasi; kop laporan tetap memakai logo yang diunggah sendiri.)
   PERUBAHAN v3.11.5: Tutorial interaktif: mulai dari beranda, tombol berkedip + tangan penunjuk untuk dicoba langsung,
                    ceklis data wajib, kuis hitung untung belanja. Ketukan di luar panduan tidak menjalankan fitur sungguhan.
   PERUBAHAN v3.11.4: Perbaikan bug: Atur modal / Reset tidak tampil bila dibuka dari halaman Untung atau Cetak (tertutup).
@@ -37,6 +40,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0056b3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kas Wirausaha">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Keuangan Wirausaha KIR TEI</title>
 <style>
 :root{--biru:#0056b3;--hijau:#157347;--merah:#c62828;--bg:#f4f6f9;--garis:#dde2e8;--teks:#1f2933;--abu:#667085}
@@ -59,6 +70,8 @@ textarea{min-height:84px;resize:vertical}
 
 /* Header */
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .logoApp{width:40px;height:40px;flex-shrink:0;border-radius:50%}
+.logoLogin{display:block;width:96px;height:96px;margin:0 auto 8px;border-radius:50%}
 .top h1{flex:1;margin:0;font-size:20px;line-height:1.2;color:var(--biru)}
 .top .btnMenu{width:46px;height:46px;padding:0;font-size:24px;line-height:1;color:var(--biru);flex-shrink:0;border:1px solid var(--garis);background:#fff;border-radius:8px}
 .periodeTag{display:block;width:100%;text-align:left;border:1px solid var(--garis);background:#fff;border-radius:10px;
@@ -436,6 +449,7 @@ input,textarea{font-size:16px}
 <!-- MASUK -->
 <div id="loginScreen" class="layar penuh">
   <div class="kotak">
+    <img class="logoLogin" src="icons/icon-192.png" alt="Logo aplikasi Keuangan Wirausaha" width="96" height="96">
     <h2>Masuk</h2>
     <p class="ket">Masukkan 4 angka PIN.</p>
     <form id="formLogin">
@@ -729,6 +743,7 @@ input,textarea{font-size:16px}
     <button type="button" class="menuItem" id="btnMenuModal" onclick="menuModal()"><span class="ik">💰</span> <span>Atur modal awal<small>Uang kas awal periode ini. Perlu PIN hapus</small></span></button>
     <button type="button" class="menuItem bahaya" id="btnTutupBuku" onclick="menuReset()"><span class="ik">📕</span> <span>Reset (tutup buku)<small>Ganti pengurus. Perlu PIN reset 6 angka</small></span></button>
 
+    <button type="button" class="menuItem hidden" id="btnPasang" onclick="menuPasang()"><span class="ik">📲</span> <span>Pasang aplikasi<small>Pasang di layar utama HP</small></span></button>
     <button type="button" class="menuItem" onclick="menuTutorial()"><span class="ik">📖</span> <span>Tutorial<small>Panduan cara memakai aplikasi</small></span></button>
 
     <div class="sbBawah">
@@ -741,6 +756,7 @@ input,textarea{font-size:16px}
   <div class="stickyAtas">
   <div class="top">
     <button type="button" class="btnMenu" id="btnMenu" onclick="bukaSidebar()" aria-label="Buka menu">☰</button>
+    <img class="logoApp" src="icons/icon-192.png" alt="" width="40" height="40">
     <h1>Keuangan Wirausaha KIR TEI</h1>
   </div>
 
@@ -832,10 +848,10 @@ const WAKTU_HAPUS = 10; // detik menunggu sebelum data benar-benar dihapus
 //   perubahan besar               -> naikkan VERSI_UTAMA, dua angka lain kembali ke 0    (3.10.0 -> 4.0.0)
 // Lalu isi VERSI_TGL dan tulis ringkas perubahannya di VERSI_KET.
 const VERSI_UTAMA = 3;
-const VERSI_FITUR = 11;
-const VERSI_PERBAIKAN = 5;
-const VERSI_TGL = '3 Des 2026';
-const VERSI_KET = 'Tutorial interaktif (coba langsung, ceklis, kuis), selalu mulai dari beranda';
+const VERSI_FITUR = 12;
+const VERSI_PERBAIKAN = 0;
+const VERSI_TGL = '10 Des 2026';
+const VERSI_KET = 'Aplikasi bisa dipasang (PWA) dengan logo aplikasi, tombol Pasang aplikasi di menu';
 const VERSI_NO = 'v' + VERSI_UTAMA + '.' + VERSI_FITUR + '.' + VERSI_PERBAIKAN; // contoh: v3.9.2
 const VERSI_APP = VERSI_NO + ' · ' + VERSI_TGL;
 
@@ -912,6 +928,7 @@ const LAYAR_HALAMAN = ['untungScreen', 'laporanScreen'];
 const tutupHalaman = () => LAYAR_HALAMAN.forEach(id => $(id).classList.add('hidden'));
 const menuBeranda = () => { tutupSidebar(); tutupHalaman(); window.scrollTo(0, 0); };
 const bukaSidebar = () => {
+  segarkanTombolPasang();
   const aktif = LAYAR_HALAMAN.find(id => !$(id).classList.contains('hidden')) || 'home';
   document.querySelectorAll('#sidebar .menuItem[data-layar]').forEach(b => b.classList.toggle('aktif', b.dataset.layar === aktif));
   $('btnLupaPin').classList.toggle('hidden', !bacaPinTersimpan());
@@ -2192,6 +2209,32 @@ window.addEventListener('scroll', () => {
   });
 })();
 
+// ================== PASANG APLIKASI (PWA) ==================
+let tundaPasang = null;
+const sudahTerpasang = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const segarkanTombolPasang = () => { const b = $('btnPasang'); if (b) b.classList.toggle('hidden', sudahTerpasang()); };
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); tundaPasang = e; });
+window.addEventListener('appinstalled', () => { tundaPasang = null; segarkanTombolPasang(); toast('Aplikasi berhasil dipasang. Buka dari layar utama HP.'); });
+const menuPasang = async () => {
+  tutupSidebar();
+  if (tundaPasang) {
+    const p = tundaPasang; tundaPasang = null;
+    try { p.prompt(); const h = await p.userChoice; if (h && h.outcome === 'accepted') toast('Memasang aplikasi…'); } catch (x) {}
+    return;
+  }
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const dalamApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)/i.test(ua);
+  const isi = ios
+    ? 'Di iPhone/iPad (buka lewat Safari):\n1. Ketuk tombol Bagikan (kotak dengan panah ke atas).\n2. Pilih "Tambah ke Layar Utama".\n3. Ketuk "Tambah".'
+    : 'Di Android (buka lewat Chrome):\n1. Ketuk menu ⋮ di pojok kanan atas.\n2. Pilih "Instal aplikasi" atau "Tambahkan ke layar utama".\n3. Ketuk "Instal".' + (dalamApp ? '\n\nCatatan: kamu sedang membuka lewat aplikasi lain (misalnya WhatsApp). Salin tautannya dan buka di Chrome dulu.' : '');
+  await tanya('Pasang aplikasi', isi, 'Mengerti');
+};
+window.menuPasang = menuPasang;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
 // ================== TUTORIAL ==================
 const KUNCI_TUTOR = 'tutorialSelesai';
 const LANGKAH_TUTOR = [
@@ -2243,6 +2286,8 @@ const LANGKAH_TUTOR = [
     i: '<b>Atur modal awal</b> dipakai untuk mengisi uang kas di awal periode. Perlu <b>PIN hapus</b>.<div class="tutorAjak">👉 Ketuk <b>Atur modal awal</b>.</div>' },
   { j: 'Reset (tutup buku)', sidebar: true, t: '#btnTutupBuku', ketuk: true,
     i: 'Dipakai saat <b>ganti pengurus</b>. Perlu <b>PIN reset 6 angka</b>. Data lama menjadi <b>arsip</b>, tidak dihapus.<div class="tutorAjak">👉 Ketuk <b>Reset</b>. (Tidak akan benar-benar mereset.)</div>' },
+  { j: 'Pasang di layar utama', sidebar: true, t: '#btnPasang', ketuk: true, pasang: true,
+    i: 'Aplikasi ini bisa <b>dipasang seperti aplikasi biasa</b> dengan ikon logo aplikasi di layar utama HP, dan terbuka layar penuh.<div class="tutorAjak">👉 Ketuk <b>Pasang aplikasi</b>. (Di tutorial ini tidak jadi dipasang.)</div>' },
   { j: 'Lupa cara pakainya?', sidebar: true, t: '#sidebar [onclick="menuTutorial()"]',
     i: 'Tombol <b>📖 Tutorial</b> ini membuka panduan lagi kapan saja. Tombol <b>Keluar</b> juga menghapus PIN yang tersimpan di perangkat ini.<div class="tutorTips">🎉 Selesai! Tekan <b>Selesai</b> untuk mulai mencatat.</div>' }
 ];
@@ -2285,6 +2330,7 @@ const tutorTampil = () => {
 const mulaiTutorial = () => {
   // Mulai dari beranda: tutup halaman Untung/Cetak, menu, dan layar lain yang mungkin terbuka.
   tutupSidebar(); tutupHalaman();
+  if (sudahTerpasang()) { const k = LANGKAH_TUTOR.findIndex(x => x.pasang); if (k >= 0) LANGKAH_TUTOR.splice(k, 1); }
   ['modalScreen', 'tutupScreen', 'deleteScreen', 'formScreen', 'fotoScreen'].forEach(id => { const x = $(id); if (x) x.classList.add('hidden'); });
   window.scrollTo(0, 0);
   tutorNo = 0;
